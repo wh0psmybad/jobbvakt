@@ -174,12 +174,12 @@ async function lesDocx(buf) {
   return t;
 }
 const cvStatus = t => $('cvstatus').textContent = t;
-function brukTekst(t) {
+function gjettFylke(t) { const n = {}, m = new Map(alt.flatMap(s => s.s).filter(x => x.k?.length > 3 && KART.some(k => k[0] === x.f)).map(x => [x.k, x.f])); for (const k of KART) m.set(k[0], k[0]); for (const o of t.split(/[^a-zæøåA-ZÆØÅ]+/)) if (m.has(o)) n[m.get(o)] = (n[m.get(o)] || 0) + 1; return Object.entries(n).sort((x, y) => y[1] - x[1])[0]?.[0] || ''; } function brukTekst(t) {
   if (t.replace(/\s/g, '').length < 40) return cvStatus('Fant nesten ingen tekst. Er PDF-en et skannet bilde, lim inn teksten nedenfor i stedet.');
   const f = profilFraCv(t), l = finnLeder(t); if (!f.length) return cvStatus('Fant ingen kjente kompetanser. Velg dem selv nedenfor.');
-  profil = f; leder = [...new Set([...leder, ...l])]; styrke = styrkeFraCv(t, f); titler = titlerFraCv(t); vurdNokkel = ''; valgtDag = 'alle'; velgPeriode();
+  const sted = hjem ? '' : gjettFylke(t); if (sted) { hjem = sted; omr = 'hjem'; lagre('hjem', hjem); } profil = f; leder = [...new Set([...leder, ...l])]; styrke = styrkeFraCv(t, f); titler = titlerFraCv(t); vurdNokkel = ''; valgtDag = 'alle'; velgPeriode();
   for (const [k, v] of Object.entries({ profil, leder, styrke, titler })) lagre(k, v);
-  tegn(); const n = alt.filter(s => vurd(s).niva >= 3).length; cvStatus(`Fant ${f.length} kompetanser${titler.length ? ` og ${titler.length} yrkestitler` : ''}. ${n} aktive stillinger er relevante. Åpne Jobber.`);
+  tegn(); const n = alt.filter(s => vurd(s).niva >= 3).length; cvStatus(`Fant ${f.length} kompetanser${titler.length ? ` og ${titler.length} yrkestitler` : ''}. ${n} aktive stillinger er relevante.${sted ? ` Fylke er satt til ${sted}.` : ''} Åpne Jobber.`);
 }
 function brukProfil(j) {
   if (!j || !Array.isArray(j.profil)) throw new Error('ukjent profilfil');
