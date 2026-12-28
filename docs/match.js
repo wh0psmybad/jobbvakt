@@ -140,7 +140,7 @@ export function vurder(stilling, profil, ord = [], valg = {}) {
   const krav = kt.filter(id => KOMP[id].yrke);
   if (krav.length && !krav.some(id => p.has(id))) {
     const navn = krav.map(id => KOMP[id].n.toLowerCase()).join(' / ');
-    if (kb.some(id => KOMP[id].yrke && p.has(id))) { maks = 2; merknad = `Tittelen etterspør ${navn}, men din utdanning er nevnt i annonsen`; }
+    if (kb.some(id => KOMP[id].yrke && p.has(id))) { maks = krav.some(id => KOMP[id].re.some(r => r.test(stilling.t))) ? 2 : 4; if (maks === 2) merknad = `Tittelen etterspør ${navn}, men din utdanning er nevnt i annonsen`; }
     else { maks = 0; merknad = `Etterspør ${navn}`; }
   }
   if (harHoyere(profil) && !valg.ekstra && EKSTRA.test(stilling.t)) { maks = 0; merknad ||= 'Assistent-, ekstra- eller sommerjobb'; }
@@ -149,7 +149,7 @@ export function vurder(stilling, profil, ord = [], valg = {}) {
   if (/skole|skule|sfo/i.test(stilling.t + ' ' + stilling.a) && leder && !p.has('laerer') && !p.has('barnehagelaerer')) { maks = Math.min(maks, 1); merknad ||= 'Skoleledelse krever ofte lærerutdanning'; }
   if (valg.leder && !valg.personal && /direktør|kommunalsjef|virksomhetsleder|institusjonsleder|tjenesteleder|barnevernleder/i.test(stilling.t)) { maks = Math.min(maks, 2); merknad ||= 'Krever trolig dokumentert personalansvar. Et mål på lengre sikt'; }
   if (/politidistrikt|politiet/i.test(stilling.a) && leder && !p.has('politi')) { maks = 0; merknad = 'Lederstillinger i politiet krever ofte Politihøgskolen'; }
-  if (egne.length) maks = 5;
+  if (!kjerne && /naturvitenskap|ingeniør|industri|bygg|håndverk/i.test(stilling.y || '') && !iTekst.some(id => KOMP[id].g === 'Flere fagfelt')) maks = 0; if (egne.length) maks = 5;
   if (/vikar|engasjement/i.test(stilling.typ || '') && maks) sum -= 2;
   const niva = Math.min(maks, sum >= 32 ? 5 : sum >= 22 ? 4 : sum >= 14 ? 3 : sum >= 8 ? 2 : sum >= 4 ? 1 : 0);
   // Begrunnelse i klartekst
