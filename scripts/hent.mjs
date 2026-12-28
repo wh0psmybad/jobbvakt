@@ -122,7 +122,8 @@ const tilstand = { ...forste, ...await lesJson(TILSTAND, {}) };
 const gammel = await lesJson(DATA + '/index.json', {});
 const dager = new Map();
 for (const f of await readdir(DATA)) if (/^\d{4}-\d\d-\d\d\.json$/.test(f)) dager.set(f.slice(0, 10), await lesJson(`${DATA}/${f}`, []));
-let karriere = await lesJson(DATA + '/karriere.json', null);
+const KATALOGVERSJON = 2; // økes når karriereveiene endres, slik at lederstillinger hentes på nytt
+let karriere = tilstand.katalog === KATALOGVERSJON ? await lesJson(DATA + '/karriere.json', null) : null;
 const kilder = { NAV: { ...gammel.kilder?.NAV }, Jobbnorge: { ...gammel.kilder?.Jobbnorge } };
 const alle = () => [...dager.values()].flat();
 const fjern = test => { for (const [d, l] of dager) dager.set(d, l.filter(s => !test(s))); };
@@ -167,20 +168,21 @@ try {
   for (const s of jn) { const v = veierFor(s); if (v.length && !kjent.has(s.jn)) karriere.push({ ...s, v }); }
   kilder.Jobbnorge = { ok: true, sist: na.toISOString(), antall: jobs.length };
 } catch (e) { feil.push('Jobbnorge: ' + e.message); kilder.Jobbnorge = { ...kilder.Jobbnorge, ok: false, feil: e.message }; }
-if (navOk) tilstand.navSiden = na.toISOString();
+if (navOk) { tilstand.navSiden = na.toISOString(); tilstand.katalog = KATALOGVERSJON; }
 if (!dager.has(rapportdag)) dager.set(rapportdag, []);
 
 if (karriere) {
   const sett = new Set(); karriere = karriere.filter(s => !(/^\d{4}-/.test(s.fr) && s.fr < idag) && !sett.has(nokkel(s)) && sett.add(nokkel(s)));
   if (navOk || await lesJson(DATA + '/karriere.json', null)) await writeFile(DATA + '/karriere.json', '[\n' + karriere.map(s => JSON.stringify(s)).join(',\n') + '\n]\n');
 }
-const iTroms = s => s.s.some(x => x.f === 'Troms');
+const HJEM = process.env.FYLKE || ''; // valgfri variabel; uten den er varselet nøytralt
+const iHjem = s => !!HJEM && s.s.some(x => x.f === HJEM);
 const eldst = pluss(idag, -DAGER), oversikt = [];
 for (const [d, l] of [...dager].sort((a, b) => b[0].localeCompare(a[0]))) {
   if (d < eldst) { await unlink(`${DATA}/${d}.json`).catch(() => {}); continue; }
   l.sort((a, b) => a.t.localeCompare(b.t, 'nb'));
   await writeFile(`${DATA}/${d}.json`, '[\n' + l.map(s => JSON.stringify(s)).join(',\n') + '\n]\n');
-  oversikt.push({ dag: d, antall: l.length, troms: l.filter(iTroms).length });
+  oversikt.push({ dag: d, antall: l.length });
 }
 await writeFile(DATA + '/index.json', JSON.stringify({ oppdatert: na.toISOString(), kilder, dager: oversikt }, null, 1) + '\n');
 
@@ -188,7 +190,7 @@ await writeFile(DATA + '/index.json', JSON.stringify({ oppdatert: na.toISOString
 const varselDag = time >= 23 || time < 5 ? rapportdag : pluss(idag, -1);
 let varsle = tilstand.varslet < varselDag;
 if (varsle) {
-  const l = dager.get(varselDag) || [], troms = l.filter(iTroms);
+  const l = dager.get(varselDag) || [], hjemme = l.filter(iHjem);
   // Annonsetekst er fremmed innhold: nøytraliser omtaler, lenker og HTML.
   const md = s => String(s).replace(/[\[\]<>`*_|\\]/g, ' ').replace(/@/g, '@\u200b').replace(/#(?=\d)/g, '#\u200b').replace(/\s+/g, ' ').trim();
   const lenke = s => s.u.replace(/[()\s<>]/g, encodeURIComponent);
@@ -197,17 +199,19 @@ if (varsle) {
   const profil = (process.env.PROFIL || '').split(',').map(x => x.trim()).filter(x => KOMP[x]);
   const side = process.env.SIDE || '';
   const vist = new Date(varselDag + 'T12:00:00Z').toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', timeZone: 'UTC' });
-  let b = `${l.length} nye stillinger i hele landet, ${troms.length} i Troms.\n`;
+  let b = `${l.length} nye stillinger i hele landet${HJEM ? `, ${hjemme.length} i ${HJEM}` : ''}.\n`;
   if (side) b += `\n[Åpne Jobbvakt](${side})\n`;
   if (profil.length) {
-    const r = l.map(s => ({ s, v: vurder(s, profil) })).filter(x => x.v.niva >= 2).sort((x, y) => (iTroms(y.s) - iTroms(x.s)) || y.v.sum - x.v.sum).slice(0, 15);
+    const r = l.map(s => ({ s, v: vurder(s, profil) })).filter(x => x.v.niva >= 2).sort((x, y) => (iHjem(y.s) - iHjem(x.s)) || y.v.sum - x.v.sum).slice(0, 15);
     b += `\n### Aktuelle for deg\n${r.length ? r.map(x => linje(x.s) + ` (${NIVA[x.v.niva].toLowerCase()})`).join('\n') : 'Ingen gode treff i dag.'}\n`;
   }
-  b += `\n### Troms\n${troms.length ? troms.sort((x, y) => sted(x).localeCompare(sted(y), 'nb')).slice(0, 80).map(linje).join('\n') : 'Ingen nye i Troms.'}\n`;
+  const pr = {}; for (const s of l) for (const f of new Set(s.s.map(x => x.f).filter(Boolean))) pr[f] = (pr[f] || 0) + 1;
+  if (HJEM) b += `\n### ${HJEM}\n${hjemme.length ? hjemme.sort((x, y) => sted(x).localeCompare(sted(y), 'nb')).slice(0, 80).map(linje).join('\n') : 'Ingen nye.'}\n`;
+  b += `\n### Per fylke\n${Object.entries(pr).sort((x, y) => y[1] - x[1]).map(([f, n]) => `${md(f)}: ${n}`).join(' · ')}\n`;
   if (feil.length) b += `\n**Merk:** ${feil.map(md).join('; ')}. Oversikten kan være ufullstendig.\n`;
   b += '\nFINN inngår ikke, fordi FINN ikke tillater automatisk innhenting.\n';
   await writeFile(ROT + '/rapport.md', b);
-  await writeFile(ROT + '/rapport-tittel.txt', `${vist}: ${troms.length} nye i Troms, ${l.length} i hele landet`);
+  await writeFile(ROT + '/rapport-tittel.txt', `${vist}: ${HJEM ? `${hjemme.length} nye i ${HJEM}, ` : ''}${l.length} nye stillinger i hele landet`);
   tilstand.varslet = varselDag;
 }
 await writeFile(TILSTAND, JSON.stringify(tilstand, null, 1) + '\n');

@@ -1,24 +1,16 @@
 # Jobbvakt
 
-Henter nye stillingsannonser hver dag, viser dem på en mobilvennlig nettside med Troms først, og sender et kveldsvarsel. Kjører på GitHub, uten Claude og uten egen maskin.
+Henter nye norske stillingsannonser hver dag og viser dem på en mobilvennlig nettside. Alle kan bruke den.
 
-## Oppsett (én gang, helst på en datamaskin)
+- Velg fylke, så vises stillingene der først.
+- Last opp CV-en, så sorteres stillingene etter kompetanse.
+- Under **Karriere** vises veier til lederansvar i fem fagfelt, med aktive stillinger.
 
-1. Logg inn på github.com. Velg **New repository**, navn `jobbvakt`, **Public**, og **Create repository**. (Gratis GitHub-kontoer kan bare publisere nettsider fra offentlige prosjekter.)
-2. Pakk ut zip-filen. På prosjektsiden: **uploading an existing file**, dra inn *innholdet* i mappen `jobbvakt`, og trykk **Commit changes**.
-   Mappen `.github` må være med. På Mac vises den i Finder med Cmd + Shift + punktum. Mangler den etterpå: **Add file, Create new file**, skriv `.github/workflows/daglig.yml` som navn og lim inn innholdet fra filen.
-3. **Settings, Pages**: sett **Source** til **GitHub Actions**.
-4. **Actions, Daglig jobbsøk, Run workflow**. Første kjøring tar noen minutter.
-5. Åpne `https://DITT-BRUKERNAVN.github.io/jobbvakt/` på mobilen, og legg siden til på Hjem-skjermen fra nettleserens meny.
-6. Last opp CV-en eller karriereprofilen under **Meg** på mobilen.
+## Personvern
 
-Varsel på mobilen: installer GitHub-appen, logg inn og slå på push-varsler for tildelinger (assignments). Kveldsvarselet kommer som en sak (issue) tildelt deg, og på e-post etter innstillingene dine i GitHub.
+Fylke, fagfelt, kompetanse, lagrede stillinger og plan lagres bare i nettleseren til den som bruker siden. CV-en leses på enheten og sendes ikke noe sted. Prosjektet inneholder bare stillingsannonser og kode. Kontaktpersoner i annonsene lagres ikke.
 
-## Karrieredelen
-
-**Karriere** viser byggeklosser for lederrollen, karriereveier og aktive lederstillinger i hele landet. Første kjøring henter lederstillinger fra de siste 45 dagene.
-
-Har du en personlig karriereprofil (`.json`), laster du den opp under **Meg** på mobilen. Den lagres bare der. Legg den aldri i prosjektet, som er offentlig.
+Legg aldri en CV eller profilfil i prosjektet.
 
 ## Tidspunkter
 
@@ -36,11 +28,9 @@ GitHub garanterer ikke eksakt starttid. Annonser som publiseres etter kveldskjø
 - **Webcruiter**: bare annonser som deles med NAV.
 - **FINN**: ikke med. FINN krever skriftlig tillatelse for automatisk innhenting.
 
-## Personvern
+## Oppsett av egen kopi
 
-CV-en leses i nettleseren og sendes ikke noe sted. Bare kompetanselisten lagres, lokalt på enheten. Prosjektet og nettsiden er offentlige, men inneholder bare stillingsannonser. Legg aldri CV-en i prosjektet. Kontaktpersoner i annonsene lagres ikke.
-
-Setter du variabelen `PROFIL`, blir kompetanselisten brukt i kveldsvarselet, og utvalget blir synlig i det offentlige prosjektet.
+Lag et offentlig prosjekt med disse filene, velg **GitHub Actions** under Settings, Pages, og kjør **Daglig jobbsøk** under Actions. Kveldsvarselet kommer som en sak (issue) til eieren. Variablene `FYLKE` og `PROFIL` kan gjøre varselet mer personlig, men da blir valget synlig for alle.
 
 ## Tilpasning
 
