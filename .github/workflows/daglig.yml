@@ -1,0 +1,64 @@
+name: Daglig jobbsøk
+on:
+  schedule:
+    # Kveldsrapporten starter 23.13 slik at den normalt er klar til 23.30.
+    - cron: '13 23 * * *'
+      timezone: 'Europe/Oslo'
+    # To vedlikeholdskjøringer: nye annonser inn, inaktive annonser ut.
+    - cron: '47 6 * * *'
+      timezone: 'Europe/Oslo'
+    - cron: '47 14 * * *'
+      timezone: 'Europe/Oslo'
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+  actions: write
+concurrency:
+  group: jobbvakt
+jobs:
+  oppdater:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Hent stillinger
+        id: hent
+        run: node scripts/hent.mjs
+        env:
+          NAV_TOKEN: ${{ secrets.NAV_TOKEN }}
+          PROFIL: ${{ vars.PROFIL }}
+          SIDE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+      - name: Lagre
+        run: |
+          git config user.name "jobbvakt"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data data
+          git diff --cached --quiet || git commit -m "Stillinger oppdatert"
+          git pull --rebase
+          git push
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+      - name: Publiser nettsiden
+        id: pages
+        uses: actions/deploy-pages@v5
+      - name: Send kveldsvarsel
+        if: always() && steps.hent.outputs.varsle == 'true'
+        run: |
+          gh label create jobbvakt --force >/dev/null
+          for n in $(gh issue list --label jobbvakt --state open --json number --jq '.[].number'); do gh issue close "$n"; done
+          gh issue create --title "$(cat rapport-tittel.txt)" --body-file rapport.md --label jobbvakt --assignee "$GITHUB_REPOSITORY_OWNER"
+      - name: Hold tidsplanen aktiv
+        if: always()
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/daglig.yml/enable"
