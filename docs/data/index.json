@@ -1,1 +1,27 @@
-{"oppdatert":null,"kilder":{},"dager":[]}
+{
+ "oppdatert": "2026-12-28T15:52:40.711Z",
+ "kilder": {
+  "NAV": {
+   "ok": true,
+   "sist": "2026-12-28T15:52:40.711Z",
+   "antall": 1016
+  },
+  "Jobbnorge": {
+   "ok": true,
+   "sist": "2026-12-28T15:52:40.711Z",
+   "antall": 1642
+  }
+ },
+ "dager": [
+  {
+   "dag": "2026-12-28",
+   "antall": 205,
+   "troms": 9
+  },
+  {
+   "dag": "2026-12-27",
+   "antall": 49,
+   "troms": 0
+  }
+ ]
+}
