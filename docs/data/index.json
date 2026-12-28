@@ -1,21 +1,21 @@
 {
- "oppdatert": "2026-12-28T16:35:28.022Z",
+ "oppdatert": "2026-12-28T16:44:53.213Z",
  "kilder": {
   "NAV": {
    "ok": true,
-   "sist": "2026-12-28T16:35:28.022Z",
-   "antall": 10112
+   "sist": "2026-12-28T16:44:53.213Z",
+   "antall": 4
   },
   "Jobbnorge": {
    "ok": true,
-   "sist": "2026-12-28T16:35:28.022Z",
+   "sist": "2026-12-28T16:44:53.213Z",
    "antall": 1642
   }
  },
  "dager": [
   {
    "dag": "2026-12-28",
-   "antall": 208
+   "antall": 210
   },
   {
    "dag": "2026-12-27",
@@ -25,7 +25,7 @@
  "deler": [
   [
    "agder",
-   562
+   564
   ],
   [
    "more-og-romsdal",
@@ -49,7 +49,7 @@
   ],
   [
    "nordland",
-   776
+   777
   ],
   [
    "trondelag",
@@ -85,7 +85,7 @@
   ],
   [
    "flere",
-   274
+   275
   ],
   [
    "svalbard",
