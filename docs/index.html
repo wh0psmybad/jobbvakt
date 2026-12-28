@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8">
+<title>Jobbvakt Troms</title>
+<meta name="claude:search" content="Jobbvakt viser nye stillingsannonser dag for dag, med Troms først og resten av landet på et fylkeskart. Stillingene grupperes etter hvor godt de passer med CV-en. En karrieredel viser byggeklosser og veivalg mot en lederrolle. Gule veiskilt mot vinterfjell. Stillingssøk, jobbvarsling, karriereveileder.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#4d86a8">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon.png"><link rel="apple-touch-icon" href="ikon.png">
+<style>
+@font-face{font-family:Overpass;src:url(vendor/overpass.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16191b);--ink:light-dark(#16191b,#f1f3f3);--dim:light-dark(#545c60,#aab3b6);--line:light-dark(#d5dadc,#363c3f);--felt:light-dark(#f0f2f3,#22272a);--gul:#ffcf1f;--sort:#16191b;--rod:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1000px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,7vw,48px);line-height:1.05;font-weight:800}h2{font-size:24px;line-height:1.2;font-weight:800}h3{font-size:18px;line-height:1.3;font-weight:700}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
+:focus-visible{outline:3px solid #2b7fb8;outline-offset:2px}
+.kn{min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:8px;background:none;font-weight:700}.kn.f{background:var(--ink);color:var(--bg)}
+.dim{color:var(--dim)}.liten{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{position:relative;background:linear-gradient(#4d86a8,#f0c3b4 85%);color:#0e1b24;overflow:hidden}
+header>svg{position:absolute;inset:auto 0 0;width:100%;height:55%}
+header .w{position:relative;padding-block:max(18px,env(safe-area-inset-top)) 20px;display:grid;gap:14px}
+header p{font-weight:600}
+.skilt{display:grid;grid-template-columns:repeat(4,1fr);background:var(--gul);color:var(--sort);border:4px solid var(--gul);border-radius:12px;box-shadow:inset 0 0 0 3px var(--sort),0 0 0 1px #b48f00;padding:4px}
+.skilt button{border:0;background:none;min-height:66px;padding:6px 4px 4px;font-weight:700;font-size:15px;line-height:1.15;display:grid;align-content:center;justify-items:center;overflow-wrap:anywhere}
+.skilt b{font-size:28px;font-weight:800;line-height:1}.skilt button+button{border-left:2px solid #16191b33}
+@media(min-width:720px){header .w{grid-template-columns:1fr 1fr;align-items:center}}
+nav{position:sticky;top:0;z-index:5;background:var(--sort);color:#fff}
+nav .w{display:grid;grid-template-columns:repeat(4,1fr);padding-inline:4px}
+nav button{min-height:52px;border:0;background:none;color:#fff;font-weight:700;padding:4px 0 0;border-bottom:4px solid transparent}
+nav button[aria-current=page]{border-color:var(--gul);color:var(--gul)}
+main{padding-block:16px 56px}main section{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+#merknad{border:2px solid var(--gul);border-radius:8px;padding:8px 12px;margin-bottom:16px;font-size:14px}
+</style>
+<header><svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="#b9cfdb" d="M0 150 90 90l70 45 110-95 90 80 80-40 120 85 130-110 100 85 90-55 120 80v135H0z"/><path fill="#fff" d="M0 215 130 130l60 40 120-110 60 62 45-24 130 112 120-60 130-110 90 92 115-42v210H0z"/><path fill="#c3d8e4" d="M310 60l60 62 45-24 130 112-90 20-50-50-40 20zM795 40l90 92 115-42v130l-90-20-60-60z"/></svg>
+<div class="w"><div><h1 id="tittel">Nye stillinger</h1><p id="status">Laster stillinger …</p></div><div class="skilt" id="skilt"></div></div></header>
+<nav aria-label="Visninger"><div class="w" id="nav"></div></nav>
+<main class="w"><p id="merknad" hidden></p>
+<style>
+.linje{display:flex;gap:8px;flex-wrap:wrap}.linje>*{flex:1 1 auto}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:8px;overflow:hidden;flex:1 1 100%}.seg button{min-height:44px;border:0;background:none;font-weight:700}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input[type=search],input[type=text],select,textarea{width:100%;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.linje select{flex:1 1 130px;width:auto;font-weight:600}
+#filter{display:grid;gap:10px;background:var(--felt);border-radius:10px;padding:14px}.to{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.valg{display:flex;flex-wrap:wrap;gap:0 20px}.valg label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600}.valg input{width:22px;height:22px;accent-color:var(--ink)}
+.kart{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-width:460px;width:100%;margin-inline:auto}
+.kart button{min-height:56px;border:2px solid transparent;border-radius:7px;background:color-mix(in srgb,#4d86a8 var(--p),var(--felt));padding:5px 4px 2px;font-size:13px;line-height:1.15;font-weight:600;display:grid;align-content:center;justify-items:center;text-align:center}
+.kart b{font-size:20px;line-height:1.1}.kart .tr{background:var(--gul);color:var(--sort)}.kart [aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+.gruppe{display:grid;gap:10px}.gruppe>summary{font-size:20px;font-weight:800;list-style:none;min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer}.gruppe>summary::-webkit-details-marker,.jobb>summary::-webkit-details-marker{display:none}
+.gruppe>summary::after,.jobb>summary::after{content:'';width:10px;height:10px;border:solid var(--dim);border-width:0 3px 3px 0;transform:rotate(45deg);margin-left:auto;flex:none}.gruppe[open]>summary::after,.jobb[open]>summary::after{transform:rotate(-135deg)}
+.tall{background:var(--ink);color:var(--bg);border-radius:99px;padding:3px 11px 0;font-size:16px}
+.jobb{border:2px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}.jobb.n3,.jobb.n2{border-color:var(--ink)}
+.jobb>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:12px;align-items:center}.jobb>summary>div{display:grid;gap:5px;flex:1}
+.sted{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;font-weight:600}
+.sk{background:var(--gul);color:var(--sort);border:2px solid var(--sort);border-radius:6px;padding:3px 9px 0;font-size:16px;font-weight:800;line-height:1.35}.sk.u{background:var(--felt);color:var(--ink);border-color:var(--line)}
+.tt{font-size:18px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}.snart{color:var(--rod);font-weight:700}
+.mer{padding:0 14px 14px;display:grid;gap:8px}
+.hand{display:flex;flex-wrap:wrap;gap:8px}.hand>*{min-height:44px;display:inline-flex;align-items:center;padding:4px 14px;border:2px solid var(--line);border-radius:8px;background:none;font-weight:700;text-decoration:none}.hand .f{background:var(--ink);color:var(--bg);border-color:var(--ink)}.hand [aria-pressed=true]{background:var(--gul);color:var(--sort);border-color:var(--sort)}
+.boks{background:var(--felt);border-radius:12px;padding:16px;display:grid;gap:10px;justify-items:start}
+</style>
+<section id="v-jobber">
+ <div class="linje"><div class="seg" role="group" aria-label="Område"><button data-omr="troms">Troms</button><button data-omr="landet">Hele landet</button></div><select id="dag" aria-label="Periode"></select><button class="kn" id="filterknapp" aria-expanded="false" aria-controls="filter">Filter</button></div>
+ <div id="filter" hidden><input type="search" id="sok" placeholder="Tittel, arbeidsgiver, sted" aria-label="Søk"><div class="to"><select id="sort" aria-label="Sortering"><option value="treff">Best treff</option><option value="sted">Arbeidssted</option><option value="frist">Søknadsfrist</option></select><select id="kilde" aria-label="Kilde"><option value="">Alle kilder</option><option>NAV</option><option>Webcruiter</option><option>Jobbnorge</option></select></div><div class="valg"><label><input type="checkbox" id="fast">Bare faste</label><label><input type="checkbox" id="skjulte">Vis skjulte</label></div></div>
+ <div class="boks" id="cvtips"><h3>Hvilke passer for deg?</h3><p>Last opp CV-en, så sorteres stillingene. Den leses bare på enheten.</p><button class="kn f" data-fane="meg">Last opp CV</button></div>
+ <div class="kart" id="kart" role="group" aria-label="Fylker"></div>
+ <p id="antall" class="dim" aria-live="polite" hidden></p><div id="liste"></div>
+ <p id="finnlinje">FINN er ikke med her. <a href="https://www.finn.no/job/search?published=1" target="_blank" rel="noopener">Se dagens stillinger på FINN</a></p>
+</section>
+<style>
+.fjell{position:relative;background:linear-gradient(#4d86a8,#f0c3b4);border-radius:14px;overflow:hidden;color:#0e1b24}.fjell svg{display:block;width:100%;height:clamp(150px,34vw,230px)}
+.leir{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;padding:10px 6px 12px;gap:4px}.leir div{padding:0 6px;font-size:14px;line-height:1.25}.leir b{display:block;font-size:16px}
+.klosser{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.klosser button{min-height:62px;padding:8px 10px 6px;border-radius:9px;border:2px dashed var(--line);background:none;font-weight:600;line-height:1.2;text-align:left}.klosser [aria-pressed=true]{background:var(--gul);color:var(--sort);border:2px solid var(--sort)}
+.vei{border:2px solid var(--line);border-radius:12px;padding:0 14px;margin-bottom:10px}.vei>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0 12px;align-items:center}.vei>summary::-webkit-details-marker{display:none}
+.mal{display:flex;gap:4px;grid-column:1/-1}.mal i{height:10px;flex:1;border-radius:3px;background:var(--line)}.mal i.j{background:var(--gul);box-shadow:inset 0 0 0 1px #9b7b00}
+.vei ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}.vei li{padding-left:28px;position:relative}.vei li::before{content:'';position:absolute;left:3px;top:4px;width:14px;height:14px;border:2px solid var(--dim);border-radius:4px}.vei li.j::before{background:var(--gul);border-color:var(--sort)}
+.steg{display:grid;gap:0;margin:0;padding:0;list-style:none}.steg label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 0;border-top:2px solid var(--line);cursor:pointer}.steg input{width:24px;height:24px;margin:0;accent-color:var(--ink)}.steg b{display:block}.steg :checked+span{opacity:.55;text-decoration:line-through}
+</style>
+<section id="v-karriere" hidden>
+ <div class="fjell"><svg viewBox="0 -40 600 240" preserveAspectRatio="none" aria-hidden="true"><path fill="#b9cfdb" d="M0 170 110 110l80 40L330 50l90 60 90-90 90 70v110H0z"/><path fill="#fff" d="M0 190 90 165l90 10 110-65 80 15L500 22l100 90v88H0z"/><path fill="#c3d8e4" d="M500 22l100 90v88l-60-60z"/><path d="M95 168q60 14 100-6t105-46q50 10 80-6T498 30" fill="none" stroke="#16191b" stroke-width="4" stroke-dasharray="9 8" vector-effect="non-scaling-stroke"/><g fill="#ffcf1f" stroke="#16191b" stroke-width="3"><path d="M92 168v-36h34l-8 9 8 9H92zM298 116V80h34l-8 9 8 9h-34zM498 30V-2h0v4h34l-8 8 8 8h-34z" vector-effect="non-scaling-stroke"/></g></svg>
+ <div class="leir" id="leir"></div></div>
+ <div id="plan"></div>
+ <div><h2>Byggeklosser for lederrollen</h2><p class="dim">Trykk på det du kan dokumentere.</p></div><div class="klosser" id="klosser"></div><div class="boks" id="nesteklosse"></div>
+ <div id="veier"></div>
+ <p class="liten dim">Veivalgene bygger på krav som går igjen i stillingsannonser. Tidsanslagene er skjønn. Kravene i den enkelte annonsen avgjør.</p>
+</section>
+<section id="v-lagret" hidden><h2>Lagrede stillinger</h2><div id="lagretliste"></div></section>
+<style>
+.brikker{display:flex;flex-wrap:wrap;gap:8px}.brikker button{min-height:44px;padding:6px 14px;border-radius:8px;border:2px solid var(--line);background:none;font-weight:600;text-align:left}.brikker button[aria-pressed=true]{background:var(--gul);color:var(--sort);border-color:var(--sort)}
+#fil{position:absolute;opacity:0;width:1px;height:1px}.slipp{border:3px dashed var(--line);border-radius:12px;padding:22px 16px;display:grid;gap:10px;justify-items:center;text-align:center}.slipp label{display:inline-flex;align-items:center}#fil:focus-visible+label{outline:3px solid #2b7fb8;outline-offset:2px}
+.utv{border-top:2px solid var(--line)}.utv>summary{min-height:52px;display:flex;align-items:center;font-weight:700;font-size:18px;cursor:pointer}.utv>summary::before,.under>summary::before{content:'+';width:1.2em;font-size:22px}.utv[open]>summary::before,.under[open]>summary::before{content:'–'}.utv>div{display:grid;gap:12px;padding-bottom:18px}.under>summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}.under{margin-top:4px}
+.rad{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}code{background:var(--felt);padding:8px;border-radius:4px;overflow-wrap:anywhere}#v-meg{max-width:760px}
+</style>
+<section id="v-meg" hidden>
+ <div class="slipp" id="slipp"><h2>Last opp CV</h2><input type="file" id="fil" accept=".pdf,.docx,.txt,.json,application/pdf,text/plain,application/json"><label for="fil" class="kn f">Velg fil</label><p class="liten dim">PDF, Word, tekst eller en karriereprofil (.json). Leses på enheten. Bare resultatet lagres, i denne nettleseren.</p><p id="cvstatus" role="status"></p></div>
+ <div><h2>Min kompetanse</h2><p class="dim">Trykk for å fjerne eller legge til.</p></div><div id="komp"></div>
+ <div><details class="utv"><summary>Egne søkeord</summary><div><form class="rad" id="ordskjema"><input type="text" id="nyord" aria-label="Nytt søkeord" placeholder="For eksempel utekontakt" maxlength="40"><button class="kn">Legg til</button></form><div class="brikker" id="ord"></div></div></details>
+ <details class="utv"><summary>Lim inn CV som tekst</summary><div><textarea id="cvtekst" rows="6" aria-label="CV-tekst"></textarea><button class="kn" id="lestekst">Finn kompetanse</button></div></details>
+ <details class="utv"><summary>Kveldsvarsel etter min profil</summary><div><p>Lagre linjen som variabelen <b>PROFIL</b> i GitHub (Settings, Secrets and variables, Actions, Variables). Utvalget i varselet blir synlig for alle som finner prosjektet.</p><code id="profil"></code><button class="kn" id="kopier">Kopier</button></div></details>
+ <details class="utv"><summary>Kilder</summary><div id="kilder"></div></details>
+ <details class="utv"><summary>Slett det som er lagret her</summary><div><p>Fjerner kompetanse, byggeklosser og plan fra denne nettleseren.</p><button class="kn" id="slett">Slett profilen</button></div></details></div>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+</body></html>
