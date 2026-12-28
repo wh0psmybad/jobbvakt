@@ -1,27 +1,25 @@
 {
- "oppdatert": "2026-12-28T15:52:40.711Z",
+ "oppdatert": "2026-12-28T16:04:49.240Z",
  "kilder": {
   "NAV": {
    "ok": true,
-   "sist": "2026-12-28T15:52:40.711Z",
-   "antall": 1016
+   "sist": "2026-12-28T16:04:49.240Z",
+   "antall": 897
   },
   "Jobbnorge": {
    "ok": true,
-   "sist": "2026-12-28T15:52:40.711Z",
+   "sist": "2026-12-28T16:04:49.240Z",
    "antall": 1642
   }
  },
  "dager": [
   {
    "dag": "2026-12-28",
-   "antall": 205,
-   "troms": 9
+   "antall": 205
   },
   {
    "dag": "2026-12-27",
-   "antall": 49,
-   "troms": 0
+   "antall": 49
   }
  ]
 }
