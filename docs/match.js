@@ -12,13 +12,15 @@ export const KATALOG = [
   { id: 'helsefagarbeider', n: 'Helsefagarbeider', g: 'Utdanning', v: 4, yrke: 1, o: ['helsefagarbeider*', 'helsefagarbeidar*', 'hjelpepleier*', 'omsorgsarbeider*'] },
   { id: 'ergofysio', n: 'Ergo- eller fysioterapeut', g: 'Utdanning', v: 4, yrke: 1, o: ['ergoterapeut*', 'fysioterapeut*'] },
   { id: 'bioingenior', n: 'Bioingeniør eller radiograf', g: 'Utdanning', v: 4, yrke: 1, o: ['bioingeniør*', 'radiograf*', 'farmasøyt*', 'jordmor*', 'tannpleier*', 'helsesekretær*'] },
-  { id: 'laerer', n: 'Lærer', g: 'Utdanning', v: 4, yrke: 1, o: ['lærer', 'lærere', 'lærar*', 'adjunkt*', 'lektor*', 'faglærer*', 'kontaktlærer*', 'grunnskolelærer*'] },
+  { id: 'laerer', n: 'Lærer', g: 'Utdanning', v: 4, yrke: 1, o: ['lærer', 'lærere', 'lærar*', 'adjunkt*', 'lektor*', 'yrkesfaglær*', '*faglærar*', 'faglærer*', 'kontaktlærer*', 'grunnskolelærer*'] },
   { id: 'barnehagelaerer', n: 'Barnehagelærer', g: 'Utdanning', v: 4, yrke: 1, o: ['barnehagelærer*', 'barnehagelærar*', 'pedagogisk leder', 'pedagogisk leiar'] },
   { id: 'jurist', n: 'Jurist', g: 'Utdanning', v: 4, yrke: 1, o: ['jurist*', 'advokat*', 'juridisk utreder', 'statsadvokat*', 'politiadvokat*', 'master i rettsvitenskap', 'dommer*'] },
   { id: 'politi', n: 'Politiutdanning', g: 'Utdanning', v: 4, yrke: 1, o: ['politi', 'politibetjent*', 'etterforsker*', 'etterforskar*', 'politihøgskolen', 'politihøyskolen'] },
+  { id: 'brann', n: 'Brannfaglig utdanning', g: 'Utdanning', v: 4, yrke: 1, o: ['brannkonstabel*', 'brannmester*', 'utrykningsleder*'] },
+  { id: 'prest', n: 'Prest eller kirkelig utdanning', g: 'Utdanning', v: 4, yrke: 1, o: ['prest', 'prester', 'sokneprest*', 'prostiprest*', 'kantor*', 'kateket*', 'diakon*', 'religiøst arbeid'] },
   { id: 'ingenior', n: 'Ingeniør', g: 'Utdanning', v: 4, yrke: 1, o: ['ingeniør*', 'sivilingeniør*', 'overingeniør*', 'elkraft*'] },
   { id: 'fagbrev_handverk', n: 'Håndverksfag', g: 'Utdanning', v: 4, yrke: 1, o: ['elektriker*', 'rørlegger*', 'tømrer*', 'snekker*', 'mekaniker*', 'sveiser*', 'frisør*', 'dekkmontør*', 'maler', 'murer*'] },
-  { id: 'sosialfag', n: 'Helse- og sosialfaglig utdanning', g: 'Utdanning', v: 2, o: ['sosialfaglig*', 'helse- og sosialfag*', 'helse- og sosialfaglig*', '3-årig helse*', 'treårig helse*'] },
+  { id: 'sosialfag', n: 'Helse- og sosialfaglig utdanning', g: 'Utdanning', v: 2, o: ['sosialfaglig*', 'sosiale fagfelt', 'helse- og sosialfag*', 'helse- og sosialfaglig*', '3-årig helse*', 'treårig helse*'] },
   { id: 'master', n: 'Mastergrad', g: 'Utdanning', v: 1, o: ['master', 'mastergrad*', 'masterstudent*', 'masteroppgave*', 'høyere grad'] },
   { id: 'videreutdanning', n: 'Videreutdanning psykisk helse/rus', g: 'Utdanning', v: 3, o: ['videreutdanning i psykisk*', 'videreutdanning i rus*', 'videreutdanning innen psykisk*', 'videreutdanning innen rus*'] },
   // Fagområder
@@ -88,27 +90,77 @@ export function profilFraCv(tekst) {
   for (const id of [...s]) for (const g of KOMP[id].gir || []) s.add(g);
   return [...s];
 }
-
-// Poeng: tittel/yrkeskategori teller tre ganger så mye som annonseteksten.
-export function vurder(stilling, profil, ord = []) {
-  const p = new Set(profil), kt = stilling.kt || [], kb = stilling.kb || [];
-  let sum = 0; const treff = [];
-  for (const id of kt) if (p.has(id) && KOMP[id]) { sum += KOMP[id].v * 3; treff.push([KOMP[id].v * 3, KOMP[id].n]); }
-  for (const id of kb) if (p.has(id) && KOMP[id] && !kt.includes(id)) { sum += KOMP[id].v; treff.push([KOMP[id].v, KOMP[id].n]); }
-  const felt = [stilling.t, stilling.a, stilling.y].join(' ').toLowerCase();
-  for (const o of ord) if (o && felt.includes(o.toLowerCase())) { sum += 9; treff.push([9, '«' + o + '»']); }
-  let merknad = '';
-  const krav = kt.filter(id => KOMP[id]?.yrke);
-  if (krav.length && !krav.some(id => p.has(id))) {
-    const apen = kb.some(id => KOMP[id]?.yrke && p.has(id));
-    sum *= apen ? .5 : .15;
-    const navn = krav.map(id => KOMP[id].n.toLowerCase()).join(' / ');
-    merknad = apen ? `Tittelen etterspør ${navn}, men din utdanning er nevnt i annonsen` : `Etterspør ${navn}`;
-  }
-  if (/assistent(?!ans)|fagarbeider|ungdomsarbeider/i.test(stilling.t) && !merknad && profil.some(id => KOMP[id]?.yrke && !['helsefagarbeider', 'fagbrev_handverk'].includes(id))) {
-    sum *= .4; merknad = 'Stillingen krever trolig ikke høyere utdanning';
-  }
-  const niva = sum >= 15 ? 3 : sum >= 8 ? 2 : sum >= 4 ? 1 : 0;
-  return { sum, niva, merknad, treff: treff.sort((a, b) => b[0] - a[0]).map(x => x[1]) };
+// Det CV-en nevner ofte, veier tyngre enn det som bare er nevnt én gang.
+export function styrkeFraCv(tekst, profil) {
+  const ut = {};
+  for (const id of profil) { let n = 0; for (const r of KOMP[id].re) n += (tekst.match(new RegExp(r.source, r.flags + 'g')) || []).length; ut[id] = +(1 + Math.min(.6, .15 * Math.max(0, n - 1))).toFixed(2); }
+  return ut;
 }
-export const NIVA = ['', 'Mulig treff', 'Godt treff', 'Sterkt treff'];
+// Yrkestitler du har hatt, også utenfor katalogen.
+const TITTEL = /(?<!\p{L})\p{L}{3,}(?:leder|konsulent|rådgiver|arbeider|terapeut|tekniker|ansvarlig|medarbeider|koordinator|operatør|fører|veileder|behandler|pedagog|lærer|ingeniør|utvikler|sekretær|montør|mekaniker|selger|sjef|inspektør|kontrollør|journalist|designer|analytiker)(?!\p{L})/giu;
+export const titlerFraCv = tekst => [...new Set((tekst.match(TITTEL) || []).map(x => x.toLowerCase()))].filter(x => !/^(prosjektmedarbeider|medarbeider|samarbeider)$/.test(x)).slice(0, 12);
+
+// Nærliggende felt: kompetanse som ofte er overførbar, slik at også stillinger du ikke har tenkt på, kommer med.
+const NAER = {
+  rus: ['psykisk', 'rop', 'ettervern', 'konflikt', 'nav', 'folkehelse'], psykisk: ['rus', 'rop', 'familie', 'nav', 'folkehelse'], ettervern: ['rop', 'konflikt', 'nav', 'integrering'],
+  barnevern: ['ungdom', 'familie', 'konflikt', 'integrering', 'vold', 'spesped'], miljoterapi: ['funksjon', 'integrering', 'spesped', 'rop'], traume: ['vold', 'integrering', 'familie'],
+  familie: ['vold', 'barnevern'], behandling: ['mi', 'familie', 'nav'], mi: ['behandling', 'nav', 'folkehelse'], akutt: ['vold', 'beredskap', 'konflikt'], ungdom: ['konflikt', 'spesped'], beredskap: ['akutt'],
+  laerer: ['spesped', 'integrering'], barnehagelaerer: ['spesped', 'familie'], sykepleier: ['folkehelse', 'eldre'], helsefagarbeider: ['eldre', 'funksjon'], nav: ['integrering', 'saksbehandling'],
+  butikk: ['kontor'], kontor: ['saksbehandling', 'okonomi', 'hr'], okonomi: ['innkjop', 'kontor'], hr: ['kontor', 'radgiver'], it: ['prosjekt'], ingenior: ['bygg', 'industri', 'prosjekt'], bygg: ['industri', 'transport'], transport: ['industri', 'bygg'], industri: ['transport'], kokk: ['butikk'],
+};
+
+// Småjobber og stillinger som normalt ikke krever høyere utdanning.
+const EKSTRA = /assistent(?!ans)|fagarbeider|ungdomsarbeider|støttekontakt|avlaster|nattevakt|nattevakter|ekstrahjelp|ekstravakt|ringevikar|tilkalling|sommerjobb|sommervikar|feriejobb|feriehjelp|(?<!\p{L})bpa(?!\p{L})|ufaglært/iu;
+const LEDER = /(avdelings|enhets|seksjons|team|tjeneste|institusjons|virksomhets|fag|gruppe)(leder|leiar)|assisterende (leder|institusjon)|nestleder|daglig leder|fagansvarlig|ledende/i;
+const FAGROLLE = /rådgiver|rådgjevar|konsulent|koordinator|veileder|rettleiar|saksbehandler|behandler|terapeut|kontaktperson/i;
+const harHoyere = p => p.some(id => KOMP[id]?.yrke && !['helsefagarbeider', 'fagbrev_handverk'].includes(id));
+
+// En stilling passer bare når faget ditt (eller et nærliggende felt) står i tittel eller yrkeskategori, eller når det er en
+// leder- eller fagrolle der annonseteksten tydelig nevner faget ditt. Generelle ord som veiledning og turnus gir aldri treff alene.
+export function vurder(stilling, profil, ord = [], valg = {}) {
+  const p = new Set(profil), st = valg.styrke || {}, w = id => KOMP[id].v * (st[id] || 1);
+  const kt = (stilling.kt || []).filter(id => KOMP[id]), kb = (stilling.kb || []).filter(id => KOMP[id] && !kt.includes(id));
+  const ka = (stilling.ka || []).filter(id => KOMP[id]?.g === 'Fagområde' && !kt.includes(id) && p.has(id));   // arbeidsgiverens fagfelt
+  const iTittel = kt.filter(id => p.has(id)), iTekst = [...new Set([...kb.filter(id => p.has(id)), ...ka])];
+  const naer = new Set(profil.flatMap(id => NAER[id] || [])), nTittel = kt.filter(id => !p.has(id) && naer.has(id)), nTekst = kb.filter(id => !p.has(id) && naer.has(id));
+  let sum = 0;
+  for (const id of iTittel) sum += w(id) * 3;
+  for (const id of iTekst) sum += w(id);
+  for (const id of ka) sum += w(id) * (kb.includes(id) ? 1 : .5);
+  for (const id of nTittel) sum += KOMP[id].v * 1.5;
+  for (const id of nTekst) sum += KOMP[id].v * .3;
+  const felt = [stilling.t, stilling.a, stilling.y].join(' ').toLowerCase(), tl = stilling.t.toLowerCase();
+  const egne = ord.filter(o => o && felt.includes(o.toLowerCase())); sum += egne.length * 9;
+  const hatt = (valg.titler || []).filter(t => tl.includes(t)); if (hatt.length) sum += 8;
+  const leder = LEDER.test(stilling.t) || /leder innenfor/i.test(stilling.y || '');
+  const erKjerne = id => KOMP[id].v >= 3 || ['sosialfag', 'beredskap'].includes(id);
+  const kjerne = iTittel.some(erKjerne) || hatt.length > 0, kjerneTekst = iTekst.some(id => KOMP[id].v >= 3 && (KOMP[id].v >= 4 || KOMP[id].g === 'Flere fagfelt'));
+  const lederplus = leder && valg.leder && (kjerne || kjerneTekst); if (lederplus) sum += 6;
+  let maks = 5, merknad = '';
+  const krav = kt.filter(id => KOMP[id].yrke);
+  if (krav.length && !krav.some(id => p.has(id))) {
+    const navn = krav.map(id => KOMP[id].n.toLowerCase()).join(' / ');
+    if (kb.some(id => KOMP[id].yrke && p.has(id))) { maks = 2; merknad = `Tittelen etterspør ${navn}, men din utdanning er nevnt i annonsen`; }
+    else { maks = 0; merknad = `Etterspør ${navn}`; }
+  }
+  if (harHoyere(profil) && !valg.ekstra && EKSTRA.test(stilling.t)) { maks = 0; merknad ||= 'Assistent-, ekstra- eller sommerjobb'; }
+  if (!kjerne && !merknad && !(kjerneTekst && (leder || FAGROLLE.test(stilling.t)))) maks = nTittel.some(id => KOMP[id].v >= 2) && kjerneTekst ? 3 : 0;
+  if (/kirurgi|økonomi|fysioterap|hjemmetjeneste|pleie og omsorg|sykehjem|skolehelse/i.test(stilling.t) && !kjerne) maks = Math.min(maks, 1);
+  if (/skole|skule|sfo/i.test(stilling.t + ' ' + stilling.a) && leder && !p.has('laerer') && !p.has('barnehagelaerer')) { maks = Math.min(maks, 1); merknad ||= 'Skoleledelse krever ofte lærerutdanning'; }
+  if (valg.leder && !valg.personal && /direktør|kommunalsjef|virksomhetsleder|institusjonsleder|tjenesteleder|barnevernleder/i.test(stilling.t)) { maks = Math.min(maks, 2); merknad ||= 'Krever trolig dokumentert personalansvar. Et mål på lengre sikt'; }
+  if (/politidistrikt|politiet/i.test(stilling.a) && leder && !p.has('politi')) { maks = 0; merknad = 'Lederstillinger i politiet krever ofte Politihøgskolen'; }
+  if (egne.length) maks = 5;
+  if (/vikar|engasjement/i.test(stilling.typ || '') && maks) sum -= 2;
+  const niva = Math.min(maks, sum >= 32 ? 5 : sum >= 22 ? 4 : sum >= 14 ? 3 : sum >= 8 ? 2 : sum >= 4 ? 1 : 0);
+  // Begrunnelse i klartekst
+  const n = l => l.sort((a, b) => w(b) - w(a)).slice(0, 4).map(id => KOMP[id].n.toLowerCase()), og = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' og ' + l.at(-1) : l[0], hv = [];
+  if (hatt.length) hv.push(`Du har hatt samme type stilling (${og(hatt.slice(0, 2))}).`);
+  const it = iTittel.filter(id => KOMP[id].v >= 1), ib = iTekst.filter(id => KOMP[id].v >= 1);
+  if (it.length) hv.push(`Stillingen handler om ${og(n(it))}, som du kan dokumentere.`);
+  if (ib.length) hv.push(`${it.length ? 'Annonsen nevner også' : 'Annonsen nevner'} ${og(n(ib))}.`);
+  if (nTittel.length) hv.push(`Nærliggende felt der erfaringen din kan overføres: ${og(n(nTittel))}.`);
+  if (lederplus) hv.push('Gir ledererfaring.');
+  if (egne.length) hv.push(`Treffer søkeordet ditt ${og(egne)}.`);
+  return { sum, niva, merknad, hvorfor: hv.join(' ') };
+}
+export const NIVA = ['', 'Kan passe', 'Kan passe', 'Relevant', 'Svært relevant', 'Svært relevant'];

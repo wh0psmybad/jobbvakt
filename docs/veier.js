@@ -1,6 +1,6 @@
 // Karriereveier og byggeklosser for lederrollen. Brukes av nettsiden og av den daglige innhentingen.
 // Innholdet er generelt. Personlige råd ligger bare i profilfilen brukeren selv laster inn på sin enhet.
-import { KOMP } from './match.js';
+import { KOMP } from './match.js?v=4';
 
 export const LEDER = [
   { id: 'lederutd', n: 'Lederutdanning', re: /årsstudium i ledelse|lederutdanning|master i ledelse|ledelse \(\d+ ?(stp|sp)|studiepoeng i ledelse|offentlig ledelse/i, tips: 'Et årsstudium eller enkeltemner i ledelse på 30 til 60 studiepoeng kan tas ved siden av jobb. Flere annonser godtar det i stedet for ledererfaring.' },
@@ -70,12 +70,13 @@ export const veiTittel = t => VEIER.some(v => v.re.test(t));
 // Hvilke veier hører en annonse til? Stillinger som krever en annen autorisasjon i tittelen, holdes utenfor.
 export function veierFor(s) {
   const k = new Set([...s.kt, ...s.kb]);
+  const utenfor = /kirurgi|økonomi|fysioterap|ergoterap|pleie og omsorg|hjemmetjeneste|hjemmesykepl|sykehjem|omsorgssenter|skolehelse/i.test(s.t + ' ' + s.a) || /politidistrikt|driftsservice/i.test(s.a);
   const helse = !/pedagogisk leder|barnehage|butikk|varehandel|kjøkken|renhold/i.test(s.t + ' ' + s.y)
     && !s.kt.some(id => ['sykepleier', 'lege', 'laerer', 'ingenior', 'jurist', 'politi', 'psykolog'].includes(id));
   // Lederstillinger i helse og sosial må ha faglig tilknytning, ikke bare et løsrevet ord i annonsen.
   const tilknyttet = ['sosialfag', 'vernepleier', 'barnevernspedagog', 'sosionom', 'sykepleier', 'helsefagarbeider', 'miljoterapi'].some(x => k.has(x)) || /helse|omsorg|sosial|barnevern|mestring|oppfølging|velferd|bufetat|psykisk|rus|(?<!\p{L})nav(?!\p{L})/iu.test(s.a + ' ' + s.y);
   return VEIER.filter(v => v.re.test(s.t) && (!v.arb || v.arb.test(s.a)) && (!v.felt || v.felt.some(f => k.has(f))) && (!v.tittelfelt || v.tittelfelt.some(f => s.kt.includes(f))) && !(v.ek && v.ek.test(s.t))
-    && (v.fg || (helse && (!v.felt || tilknyttet)))).map(v => v.id);
+    && (v.fg || (helse && (!v.felt || (tilknyttet && !utenfor))))).map(v => v.id);
 }
 export const harKrav = (post, komp, leder) => post.some(x => x.startsWith('l:') ? leder.includes(x.slice(2)) : komp.includes(x));
 export const kravNavn = post => post.map(x => x.startsWith('l:') ? LP[x.slice(2)].n : KOMP[x].n).join(' eller ');

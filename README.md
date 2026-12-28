@@ -3,7 +3,7 @@
 Henter nye norske stillingsannonser hver dag og viser dem på en mobilvennlig nettside. Alle kan bruke den.
 
 - Velg fylke, så vises stillingene der først.
-- Last opp CV-en, så sorteres stillingene etter kompetanse.
+- Last opp CV-en, så graderes alle aktive stillinger etter relevans, med begrunnelse. Innenfor hver grad ligger nærmeste søknadsfrist øverst.
 - Under **Karriere** vises veier til lederansvar i fem fagfelt, med aktive stillinger.
 
 ## Personvern

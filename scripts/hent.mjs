@@ -1,7 +1,7 @@
 // Henter dagens stillinger fra NAV og Jobbnorge, og skriver dem til docs/data. Ingen avhengigheter (Node 20+).
 import { readFile, writeFile, mkdir, readdir, unlink, appendFile } from 'node:fs/promises';
-import { finnKomp, vurder, KOMP, NIVA } from '../docs/match.js';
-import { veiTittel, veierFor } from '../docs/veier.js';
+import { finnKomp, vurder, KOMP, NIVA } from '../docs/match.js?v=4';
+import { veierFor } from '../docs/veier.js';
 
 const NAV = process.env.NAV_BASE || 'https://pam-stilling-feed.nav.no';
 const JN = process.env.JOBBNORGE_URL || 'https://publicapi.jobbnorge.no/v3/Jobs';
@@ -74,7 +74,7 @@ function fraNav(a) {
     fr: frist(c.applicationDue), y, typ: c.engagementtype || '', ln: lonn(ren(c.description).replace(/\u00a0/g, ' ')), omf: c.extent || '', pub: dag(new Date(c.published)),
     kl: ['NAV', ...(/webcruiter/i.test(sok) ? ['Webcruiter'] : []), ...(jnId(sok) ? ['Jobbnorge'] : [])], jn: jnId(sok),
     u: http(c.link) || 'https://arbeidsplassen.nav.no/stillinger/stilling/' + a.uuid, sok,
-    kt, kb: finnKomp(ren(c.description)).filter(x => !kt.includes(x)),
+    kt, kb: finnKomp(ren(c.description)).filter(x => !kt.includes(x)), ka: finnKomp(ren(c.employer?.name)),
   };
 }
 function fraJobbnorge(j) {
@@ -83,11 +83,11 @@ function fraJobbnorge(j) {
     id: 'jn-' + j.id, t, a: ren(j.employer), s: steder((j.locations || []).map(l => ({ k: l.municipality || l.area, f: l.county }))),
     fr: frist(j.deadline), y, typ: j.jobDuration || '', omf: j.jobScope || '', pub: frist(j.publicationDate), kl: ['Jobbnorge'], jn: String(j.id),
     u: http(j.link) || 'https://www.jobbnorge.no/ledige-stillinger/stilling/' + j.id, sok: '',
-    kt, kb: finnKomp(ren(j.summary) + ' | ' + ren(j.department)).filter(x => !kt.includes(x)),
+    kt, kb: finnKomp(ren(j.summary)).filter(x => !kt.includes(x)), ka: finnKomp(ren(j.employer) + ' | ' + ren(j.department)),
   };
 }
 
-async function navFeed(siden, detaljSiden) {
+async function navFeed(siden) {
   const token = process.env.NAV_TOKEN || (await (await hent(NAV + '/api/publicToken')).text()).trim().split(/\s+/).pop();
   const auth = { Authorization: 'Bearer ' + token, Accept: 'application/json' };
   const siste = new Map(); let url = NAV + '/api/v1/feed', h = { ...auth, 'If-Modified-Since': new Date(siden).toUTCString() };
@@ -101,11 +101,12 @@ async function navFeed(siden, detaljSiden) {
   const inaktive = [], ko = [], annonser = [];
   for (const [id, x] of siste) {
     if (x._feed_entry.status !== 'ACTIVE') inaktive.push('nav-' + id);
-    else if (Date.parse(x._feed_entry.sistEndret) >= detaljSiden || veiTittel(x._feed_entry.title || '')) ko.push(x);
+    else ko.push(x);
   }
+  const antall = ko.length; let bom = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
     for (let x; x = ko.pop();) {
-      const r = await hent(new URL(x.url, NAV).href, auth);
+      let r; try { r = await hent(new URL(x.url, NAV).href, auth); } catch (e) { if (++bom > Math.max(5, antall * .02)) throw e; continue; }
       if (r.status !== 200) continue;
       const a = await r.json();
       if (a.status && a.status !== 'ACTIVE') { inaktive.push('nav-' + a.uuid); continue; }
@@ -122,8 +123,12 @@ const tilstand = { ...forste, ...await lesJson(TILSTAND, {}) };
 const gammel = await lesJson(DATA + '/index.json', {});
 const dager = new Map();
 for (const f of await readdir(DATA)) if (/^\d{4}-\d\d-\d\d\.json$/.test(f)) dager.set(f.slice(0, 10), await lesJson(`${DATA}/${f}`, []));
-const KATALOGVERSJON = 2; // økes når karriereveiene endres, slik at lederstillinger hentes på nytt
-let karriere = tilstand.katalog === KATALOGVERSJON ? await lesJson(DATA + '/karriere.json', null) : null;
+const KATALOGVERSJON = 4; // økes når katalogen endres, slik at alle aktive stillinger hentes på nytt
+const AKTIVE = DATA + '/aktive', BAKOVER = 40;
+await mkdir(AKTIVE, { recursive: true });
+const forsteFull = tilstand.katalog !== KATALOGVERSJON;
+const aktive = new Map(); let indeksDeler = gammel.deler || [];
+if (!forsteFull) for (const f of await readdir(AKTIVE)) for (const s of await lesJson(`${AKTIVE}/${f}`, [])) aktive.set(s.id, s);
 const kilder = { NAV: { ...gammel.kilder?.NAV }, Jobbnorge: { ...gammel.kilder?.Jobbnorge } };
 const alle = () => [...dager.values()].flat();
 const fjern = test => { for (const [d, l] of dager) dager.set(d, l.filter(s => !test(s))); };
@@ -150,30 +155,43 @@ const feil = [];
 let navOk = false;
 try {
   const siden = tilstand.navSiden ? Date.parse(tilstand.navSiden) - 6e5 : Date.parse(tilstand.start + 'T00:00:00Z') - 72e5;
-  // Første gang hentes også aktive lederstillinger fra de siste 45 dagene, til karrieredelen.
-  const { annonser, inaktive } = await navFeed(karriere ? siden : Math.min(siden, na.getTime() - 45 * 864e5), siden);
-  const ut = new Set(inaktive); fjern(s => ut.has(s.id));
-  const k = new Map((karriere || []).filter(s => !ut.has(s.id)).map(s => [s.id, s]));
-  for (const s of annonser) { const v = veierFor(s); v.length ? k.set(s.id, { ...s, v }) : k.delete(s.id); }
-  karriere = [...k.values()];
+  // Første gang hentes alle aktive stillinger som er publisert eller endret de siste ukene.
+  const fra = forsteFull ? Math.min(siden, na.getTime() - BAKOVER * 864e5) : siden;
+  const { annonser, inaktive } = await navFeed(fra);
+  const ut = new Set(inaktive); fjern(s => ut.has(s.id)); for (const id of ut) aktive.delete(id);
+  for (const s of annonser) aktive.set(s.id, { ...s, dg: aktive.get(s.id)?.dg });
   annonser.forEach(leggTil); navOk = true;
   kilder.NAV = { ok: true, sist: na.toISOString(), antall: annonser.length };
 } catch (e) { feil.push('NAV: ' + e.message); kilder.NAV = { ...kilder.NAV, ok: false, feil: e.message }; }
 try {
   const jobs = (await (await hent(JN, { Accept: 'application/json' })).json()).jobs;
   if (!Array.isArray(jobs) || !jobs.length) throw new Error('tomt eller ukjent svar');
-  const aktive = new Set(jobs.map(j => 'jn-' + j.id)); fjern(s => s.id.startsWith('jn-') && !aktive.has(s.id));
+  const paa = new Set(jobs.map(j => 'jn-' + j.id)); fjern(s => s.id.startsWith('jn-') && !paa.has(s.id));
   const jn = jobs.map(fraJobbnorge); jn.forEach(leggTil);
-  karriere = (karriere || []).filter(s => !s.id.startsWith('jn-')); const kjent = new Set(karriere.map(s => s.jn).filter(Boolean));
-  for (const s of jn) { const v = veierFor(s); if (v.length && !kjent.has(s.jn)) karriere.push({ ...s, v }); }
+  for (const id of aktive.keys()) if (id.startsWith('jn-')) aktive.delete(id);
+  const kjent = new Set([...aktive.values()].map(s => s.jn).filter(Boolean));
+  for (const s of jn) if (!kjent.has(s.jn)) aktive.set(s.id, s);
   kilder.Jobbnorge = { ok: true, sist: na.toISOString(), antall: jobs.length };
 } catch (e) { feil.push('Jobbnorge: ' + e.message); kilder.Jobbnorge = { ...kilder.Jobbnorge, ok: false, feil: e.message }; }
 if (navOk) { tilstand.navSiden = na.toISOString(); tilstand.katalog = KATALOGVERSJON; }
 if (!dager.has(rapportdag)) dager.set(rapportdag, []);
 
-if (karriere) {
-  const sett = new Set(); karriere = karriere.filter(s => !(/^\d{4}-/.test(s.fr) && s.fr < idag) && !sett.has(nokkel(s)) && sett.add(nokkel(s)));
-  if (navOk || await lesJson(DATA + '/karriere.json', null)) await writeFile(DATA + '/karriere.json', '[\n' + karriere.map(s => JSON.stringify(s)).join(',\n') + '\n]\n');
+// Skriv aktive stillinger per fylke. Fast rekkefølge gir små endringer fra gang til gang.
+if (navOk || !forsteFull) {
+  const dagFor = new Map(); for (const [d, l] of dager) for (const s of l) { dagFor.set(s.id, d); if (s.jn) dagFor.set('j' + s.jn, d); }
+  const sett = new Set(), deler = new Map();
+  for (const s of [...aktive.values()].sort((a, b) => (a.id < b.id ? 1 : -1))) {   // nav- før jn-
+    if (/^\d{4}-/.test(s.fr) && s.fr < idag) continue;
+    const n = nokkel(s); if (sett.has(n)) continue; sett.add(n);
+    const v = veierFor(s), dg = dagFor.get(s.id) || dagFor.get('j' + s.jn) || s.dg || s.pub, fy = new Set(s.s.map(x => x.f));
+    const { sen, v: _, ...rest } = s, del = fy.size === 1 && [...fy][0] ? [...fy][0] : 'flere';
+    const fil = del.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a').replace(/[^a-z]+/g, '-');
+    if (!deler.has(fil)) deler.set(fil, []); deler.get(fil).push({ ...rest, dg, ...(v.length ? { v } : {}) });
+  }
+  for (const f of await readdir(AKTIVE)) if (!deler.has(f.slice(0, -5))) await unlink(`${AKTIVE}/${f}`);
+  for (const [f, l] of deler) await writeFile(`${AKTIVE}/${f}.json`, '[\n' + l.map(s => JSON.stringify(s)).join(',\n') + '\n]\n');
+  indeksDeler = [...deler].map(([f, l]) => [f, l.length]);
+  await unlink(DATA + '/karriere.json').catch(() => {});
 }
 const HJEM = process.env.FYLKE || ''; // valgfri variabel; uten den er varselet nøytralt
 const iHjem = s => !!HJEM && s.s.some(x => x.f === HJEM);
@@ -184,7 +202,7 @@ for (const [d, l] of [...dager].sort((a, b) => b[0].localeCompare(a[0]))) {
   await writeFile(`${DATA}/${d}.json`, '[\n' + l.map(s => JSON.stringify(s)).join(',\n') + '\n]\n');
   oversikt.push({ dag: d, antall: l.length });
 }
-await writeFile(DATA + '/index.json', JSON.stringify({ oppdatert: na.toISOString(), kilder, dager: oversikt }, null, 1) + '\n');
+await writeFile(DATA + '/index.json', JSON.stringify({ oppdatert: na.toISOString(), kilder, dager: oversikt, deler: indeksDeler }, null, 1) + '\n');
 
 // ---- Kveldsvarsel ----
 const varselDag = time >= 23 || time < 5 ? rapportdag : pluss(idag, -1);
@@ -202,7 +220,7 @@ if (varsle) {
   let b = `${l.length} nye stillinger i hele landet${HJEM ? `, ${hjemme.length} i ${HJEM}` : ''}.\n`;
   if (side) b += `\n[Åpne Jobbvakt](${side})\n`;
   if (profil.length) {
-    const r = l.map(s => ({ s, v: vurder(s, profil) })).filter(x => x.v.niva >= 2).sort((x, y) => (iHjem(y.s) - iHjem(x.s)) || y.v.sum - x.v.sum).slice(0, 15);
+    const r = l.map(s => ({ s, v: vurder(s, profil) })).filter(x => x.v.niva >= 3).sort((x, y) => (iHjem(y.s) - iHjem(x.s)) || y.v.sum - x.v.sum).slice(0, 15);
     b += `\n### Aktuelle for deg\n${r.length ? r.map(x => linje(x.s) + ` (${NIVA[x.v.niva].toLowerCase()})`).join('\n') : 'Ingen gode treff i dag.'}\n`;
   }
   const pr = {}; for (const s of l) for (const f of new Set(s.s.map(x => x.f).filter(Boolean))) pr[f] = (pr[f] || 0) + 1;

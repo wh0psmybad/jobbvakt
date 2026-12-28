@@ -24,9 +24,9 @@ header{position:relative;background:linear-gradient(#4d86a8,#f0c3b4 85%);color:#
 header>svg{position:absolute;inset:auto 0 0;width:100%;height:55%}
 header .w{position:relative;padding-block:max(18px,env(safe-area-inset-top)) 20px;display:grid;gap:14px}
 header p{font-weight:600}
-.skilt{display:grid;grid-template-columns:repeat(4,1fr);background:var(--gul);color:var(--sort);border:4px solid var(--gul);border-radius:12px;box-shadow:inset 0 0 0 3px var(--sort),0 0 0 1px #b48f00;padding:4px}
-.skilt button{border:0;background:none;min-height:66px;padding:6px 4px 4px;font-weight:700;font-size:15px;line-height:1.15;display:grid;align-content:center;justify-items:center;overflow-wrap:anywhere}
-.skilt b{font-size:28px;font-weight:800;line-height:1}.skilt button+button{border-left:2px solid #16191b33}
+.skilt{display:grid;grid-template-columns:repeat(3,1fr);background:var(--gul);color:var(--sort);border:4px solid var(--gul);border-radius:12px;box-shadow:inset 0 0 0 3px var(--sort),0 0 0 1px #b48f00;padding:4px}
+.skilt div{text-align:center;min-height:66px;padding:6px 4px 4px;font-weight:700;font-size:15px;line-height:1.15;display:grid;align-content:center;justify-items:center;overflow-wrap:anywhere}
+.skilt b{font-size:28px;font-weight:800;line-height:1}.skilt div+div{border-left:2px solid #16191b33}
 @media(min-width:720px){header .w{grid-template-columns:1fr 1fr;align-items:center}}
 nav{position:sticky;top:0;z-index:5;background:var(--sort);color:#fff}
 nav .w{display:grid;grid-template-columns:repeat(4,1fr);padding-inline:4px}
@@ -52,18 +52,19 @@ input[type=search],input[type=text],select,textarea{width:100%;min-height:46px;p
 .gruppe{display:grid;gap:10px}.gruppe>summary{font-size:20px;font-weight:800;list-style:none;min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer}.gruppe>summary::-webkit-details-marker,.jobb>summary::-webkit-details-marker{display:none}
 .gruppe>summary::after,.jobb>summary::after{content:'';width:10px;height:10px;border:solid var(--dim);border-width:0 3px 3px 0;transform:rotate(45deg);margin-left:auto;flex:none}.gruppe[open]>summary::after,.jobb[open]>summary::after{transform:rotate(-135deg)}
 .tall{background:var(--ink);color:var(--bg);border-radius:99px;padding:3px 11px 0;font-size:16px}
-.jobb{border:2px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}.jobb.n3,.jobb.n2{border-color:var(--ink)}
+.jobb{border:2px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}.jobb.n5,.jobb.n4{border-color:var(--ink)}
 .jobb>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:12px;align-items:center}.jobb>summary>div{display:grid;gap:5px;flex:1}
 .sted{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;font-weight:600}
 .sk{background:var(--gul);color:var(--sort);border:2px solid var(--sort);border-radius:6px;padding:3px 9px 0;font-size:16px;font-weight:800;line-height:1.35}.sk.u{background:var(--felt);color:var(--ink);border-color:var(--line)}
 .tt{font-size:18px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}.snart{color:var(--rod);font-weight:700}
+.ny{background:var(--ink);color:var(--bg);border-radius:6px;padding:3px 8px 0}.rel{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700}.rel .mal{width:110px;flex:none}
 .mer{padding:0 14px 14px;display:grid;gap:8px}
 .hand{display:flex;flex-wrap:wrap;gap:8px}.hand>*{min-height:44px;display:inline-flex;align-items:center;padding:4px 14px;border:2px solid var(--line);border-radius:8px;background:none;font-weight:700;text-decoration:none}.hand .f{background:var(--ink);color:var(--bg);border-color:var(--ink)}.hand [aria-pressed=true]{background:var(--gul);color:var(--sort);border-color:var(--sort)}
 .boks{background:var(--felt);border-radius:12px;padding:16px;display:grid;gap:10px;justify-items:start}
 </style>
 <section id="v-jobber">
  <div class="linje"><div class="seg" role="group" aria-label="Område"><button data-omr="hjem" id="hjemknapp">Mitt fylke</button><button data-omr="landet">Hele landet</button></div><select id="dag" aria-label="Periode"></select><button class="kn" id="filterknapp" aria-expanded="false" aria-controls="filter">Filter</button></div>
- <div id="filter" hidden><input type="search" id="sok" placeholder="Tittel, arbeidsgiver, sted" aria-label="Søk"><div class="to"><select id="sort" aria-label="Sortering"><option value="treff">Best treff</option><option value="sted">Arbeidssted</option><option value="frist">Søknadsfrist</option></select><select id="kilde" aria-label="Kilde"><option value="">Alle kilder</option><option>NAV</option><option>Webcruiter</option><option>Jobbnorge</option></select></div><div class="valg"><label><input type="checkbox" id="fast">Bare faste</label><label><input type="checkbox" id="skjulte">Vis skjulte</label></div></div>
+ <div id="filter" hidden><input type="search" id="sok" placeholder="Tittel, arbeidsgiver, sted" aria-label="Søk"><div class="to"><select id="sort" aria-label="Sortering"><option value="treff">Relevans, så frist</option><option value="frist">Nærmeste frist</option><option value="poeng">Bare relevans</option><option value="sted">Arbeidssted</option></select><select id="kilde" aria-label="Kilde"><option value="">Alle kilder</option><option>NAV</option><option>Webcruiter</option><option>Jobbnorge</option></select></div><div class="valg"><label><input type="checkbox" id="fast">Bare faste</label><label><input type="checkbox" id="ekstra">Ta med assistent-, ekstra- og sommerjobber</label><label><input type="checkbox" id="skjulte">Vis skjulte</label></div></div>
  <div class="boks" id="fylketips"><h3>Hvor vil du jobbe?</h3><select id="hjem1" aria-label="Velg fylke"></select></div>
  <div class="boks" id="cvtips"><h3>Hvilke passer for deg?</h3><p>Last opp CV-en, så sorteres stillingene. Den leses bare på enheten.</p><button class="kn f" data-fane="meg">Last opp CV</button></div>
  <div class="kart" id="kart" role="group" aria-label="Fylker"></div>
@@ -105,5 +106,5 @@ input[type=search],input[type=text],select,textarea{width:100%;min-height:46px;p
  <details class="utv"><summary>Slett det som er lagret her</summary><div><p>Fjerner kompetanse, byggeklosser og plan fra denne nettleseren.</p><button class="kn" id="slett">Slett profilen</button></div></details></div>
 </section>
 </main>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=4"></script>
 </body></html>
