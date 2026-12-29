@@ -1,21 +1,25 @@
 {
- "oppdatert": "2026-12-28T22:52:57.182Z",
+ "oppdatert": "2026-12-29T06:56:56.038Z",
  "kilder": {
   "NAV": {
    "ok": true,
-   "sist": "2026-12-28T22:52:57.182Z",
-   "antall": 21
+   "sist": "2026-12-29T06:56:56.038Z",
+   "antall": 71
   },
   "Jobbnorge": {
    "ok": true,
-   "sist": "2026-12-28T22:52:57.182Z",
-   "antall": 1643
+   "sist": "2026-12-29T06:56:56.038Z",
+   "antall": 1664
   }
  },
  "dager": [
   {
+   "dag": "2026-12-29",
+   "antall": 41
+  },
+  {
    "dag": "2026-12-28",
-   "antall": 227
+   "antall": 226
   },
   {
    "dag": "2026-12-27",
@@ -24,68 +28,68 @@
  ],
  "deler": [
   [
+   "rogaland",
+   841
+  ],
+  [
    "agder",
-   564
+   557
   ],
   [
    "more-og-romsdal",
-   473
+   466
   ],
   [
    "ostfold",
-   402
-  ],
-  [
-   "rogaland",
-   818
+   394
   ],
   [
    "akershus",
-   931
+   920
   ],
   [
    "finnmark",
-   268
+   262
   ],
   [
    "nordland",
-   778
+   772
   ],
   [
    "trondelag",
-   868
+   854
   ],
   [
    "innlandet",
-   634
+   630
   ],
   [
    "vestland",
-   1309
+   1303
   ],
   [
    "buskerud",
-   382
+   375
   ],
   [
    "vestfold",
-   330
+   327
   ],
   [
    "oslo",
-   1580
+   1555
   ],
   [
    "troms",
-   543
-  ],
-  [
-   "telemark",
-   275
+   539
   ],
   [
    "flere",
-   275
+   268
+  ],
+  [
+   "telemark",
+   271
   ],
   [
    "svalbard",
