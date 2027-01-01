@@ -1,21 +1,21 @@
 {
- "oppdatert": "2027-01-01T14:30:45.489Z",
+ "oppdatert": "2027-01-01T22:46:27.369Z",
  "kilder": {
   "NAV": {
    "ok": true,
-   "sist": "2027-01-01T14:30:45.489Z",
-   "antall": 20
+   "sist": "2027-01-01T22:46:27.369Z",
+   "antall": 23
   },
   "Jobbnorge": {
    "ok": true,
-   "sist": "2027-01-01T14:30:45.489Z",
+   "sist": "2027-01-01T22:46:27.369Z",
    "antall": 1594
   }
  },
  "dager": [
   {
    "dag": "2027-01-01",
-   "antall": 55
+   "antall": 76
   },
   {
    "dag": "2026-12-31",
@@ -41,11 +41,11 @@
  "deler": [
   [
    "rogaland",
-   794
+   795
   ],
   [
    "agder",
-   542
+   543
   ],
   [
    "more-og-romsdal",
@@ -57,7 +57,7 @@
   ],
   [
    "akershus",
-   860
+   862
   ],
   [
    "finnmark",
@@ -69,11 +69,11 @@
   ],
   [
    "nordland",
-   735
+   736
   ],
   [
    "trondelag",
-   800
+   802
   ],
   [
    "innlandet",
@@ -81,7 +81,7 @@
   ],
   [
    "vestland",
-   1223
+   1226
   ],
   [
    "buskerud",
@@ -97,11 +97,11 @@
   ],
   [
    "flere",
-   250
+   251
   ],
   [
    "telemark",
-   258
+   259
   ],
   [
    "svalbard",
